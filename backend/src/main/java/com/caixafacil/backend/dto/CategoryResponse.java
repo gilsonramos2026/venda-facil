@@ -21,6 +21,9 @@ public record CategoryResponse(
         @Schema(description = "URL da imagem ou ícone da categoria", example = "https://caixafacil.com")
         String imageUrl,
 
+        @Schema(description = "Quantidade de produtos vinculados a esta categoria", example = "5")
+        long itemCount,
+
         @Schema(description = "Data e hora de criação (UTC)", example = "2026-12-10T12:30:00Z")
         Instant createdAt,
 
