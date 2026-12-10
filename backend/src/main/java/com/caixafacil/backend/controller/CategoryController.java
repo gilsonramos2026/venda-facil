@@ -3,8 +3,6 @@ package com.caixafacil.backend.controller;
 import com.caixafacil.backend.dto.CategoryRequest;
 import com.caixafacil.backend.dto.CategoryResponse;
 import com.caixafacil.backend.service.CategoryService;
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -15,9 +13,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
@@ -32,8 +33,9 @@ public class CategoryController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
-            summary = "Cadastrar nova categoria (com imagem local ou URL)",
+            summary = "Cadastrar nova categoria (Apenas ADMIN)",
             description = "Cria uma nova categoria. Envie os dados em JSON no campo 'data' e, opcionalmente, um arquivo de imagem no campo 'file'."
     )
     @ApiResponses(value = {
@@ -44,6 +46,7 @@ public class CategoryController {
                             schema = @Schema(implementation = CategoryResponse.class))
             ),
             @ApiResponse(responseCode = "400", description = "JSON inválido ou dados incorretos", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Acesso negado: apenas ADMIN pode cadastrar categorias", content = @Content),
             @ApiResponse(responseCode = "409", description = "Já existe uma categoria cadastrada com este nome", content = @Content)
     })
     public CategoryResponse createCategory(
@@ -57,7 +60,6 @@ public class CategoryController {
         } catch (JacksonException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Formato de JSON inválido no campo 'data'.");
         }
-
     }
 
     @GetMapping
@@ -72,12 +74,14 @@ public class CategoryController {
 
     @DeleteMapping("/{categoryId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(
-            summary = "Deletar uma categoria",
+            summary = "Deletar uma categoria (Apenas ADMIN)",
             description = "Remove permanentemente uma categoria do sistema a partir do seu ID público (UUID)."
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Categoria removida com sucesso"),
+            @ApiResponse(responseCode = "403", description = "Acesso negado: apenas ADMIN pode deletar categorias", content = @Content),
             @ApiResponse(responseCode = "404", description = "Categoria não encontrada", content = @Content)
     })
     public void deleteCategory(@PathVariable String categoryId) {

@@ -2,7 +2,9 @@ package com.caixafacil.backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -18,36 +20,30 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity // <-- Habilita o uso de @PreAuthorize nos Controllers
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Ativa o CORS usando o bean corsConfigurationSource() abaixo
                 .cors(Customizer.withDefaults())
-                // Desativa CSRF (padrão para APIs REST stateless)
                 .csrf(AbstractHttpConfigurer::disable)
-                // API sem sessão em memória (preparada para JWT)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Libera Swagger UI e documentação OpenAPI
-                        .requestMatchers(
-                                "/v3/api-docs/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html"
-                        ).permitAll()
-                        // Libera visualização das imagens salvas na pasta uploads
+                        // Swagger e imagens públicas
+                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/uploads/**").permitAll()
-                        // Libera rotas públicas e de desenvolvimento atuais
-                        .requestMatchers("/v1/auth/**", "/v1/categories/**").permitAll()
-                        // Qualquer outra rota futura exigirá autenticação
+                        // Endpoint de login (que criaremos em seguida)
+                        .requestMatchers("/v1/auth/**").permitAll()
+                        // Criação e exclusão exigem papel ADMIN; leitura (GET) exige estar autenticado
+                        .requestMatchers(HttpMethod.POST, "/v1/categories/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/v1/categories/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 );
 
         return http.build();
     }
 
-    // Configuração global de CORS integrada ao Spring Security (substitui o CORS do WebConfig)
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
@@ -61,10 +57,8 @@ public class SecurityConfig {
         return source;
     }
 
-    // Criptografador de senhas (BCrypt) para usar no cadastro de usuários
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }
-
