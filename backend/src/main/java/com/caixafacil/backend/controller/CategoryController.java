@@ -13,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/v1/categories")
 @RequiredArgsConstructor
@@ -48,4 +50,33 @@ public class CategoryController {
     public CategoryResponse createCategory(@RequestBody CategoryRequest request) {
         return categoryService.create(request);
     }
+
+    @GetMapping
+    @Operation(
+            summary = "Listar todas as categorias",
+            description = "Retorna uma lista com todas as categorias cadastradas no sistema."
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Lista de categorias retornada com sucesso"
+    )
+    public List<CategoryResponse> getAllCategories() {
+        return categoryService.get();
+    }
+
+    @DeleteMapping("/{categoryId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            summary = "Deletar uma categoria",
+            description = "Remove permanentemente uma categoria do sistema a partir do seu ID público (UUID)."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Categoria removida com sucesso"),
+            @ApiResponse(responseCode = "404", description = "Categoria não encontrada", content = @Content)
+    })
+    public void deleteCategory(@PathVariable String categoryId) {
+        categoryService.delete(categoryId);
+    }
+
+
 }
