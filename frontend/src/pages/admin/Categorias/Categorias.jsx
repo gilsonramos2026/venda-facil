@@ -4,9 +4,8 @@ import {
   getAllCategories,
   deleteCategory,
 } from '../../../service/CategoryService';
-import { CategoryForm } from '../../../components/CategoryForm';
-import { CategoryList } from '../../../components/CategoryList';
-
+import { CategoryList } from "../../../components/categoria/CategoryList";
+import { CategoryForm } from "../../../components/categoria/CategoryForm";
 export function Categorias() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
