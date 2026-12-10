@@ -1,7 +1,9 @@
+import { MenuBar } from "./components/menuBar/MenuBar"
+
 function  App() {
   return (
     <div className="App">
-      <h1>Caixa Fácil</h1>
+      <MenuBar />
     </div>
   )
 }
