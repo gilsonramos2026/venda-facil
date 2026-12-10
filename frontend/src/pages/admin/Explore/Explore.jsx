@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react';
-import { getAuthUser } from '../../../service/AuthService';
 import { getAllCategories } from '../../../service/CategoryService';
 import { getAllItems } from '../../../service/ItemService';
-import { CategorySelector } from '../../../components/Explore/CategorySelector';
+import { createOrder } from '../../../service/OrderService';
+import { CategorySelector } from '../../../components/Categoria/CategorySelector';
 import { PosProductGrid } from '../../../components/Explore/PosProductGrid';
 import { CartPanel } from '../../../components/Explore/CartPanel';
 import { ReceiptModal } from '../../../components/Explore/ReceiptModal';
-
 
 export function Explore() {
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
   const [selectedCategory, setSelectedCategory] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [cart, setCart] = useState([]);
   const [completedSale, setCompletedSale] = useState(null);
-
-  const authUser = getAuthUser();
 
   useEffect(() => {
     let active = true;
@@ -86,9 +84,20 @@ export function Explore() {
     }
   };
 
-  const handleCheckout = (saleSummary) => {
-    setCompletedSale(saleSummary);
-    setCart([]);
+  const handleCheckout = async (orderPayload) => {
+    setSubmitting(true);
+    setError(null);
+    try {
+      const savedOrder = await createOrder(orderPayload);
+      setCompletedSale(savedOrder);
+      setCart([]);
+      return true;
+    } catch (err) {
+      setError(err.message || 'Falha ao registrar a venda.');
+      return false;
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const filteredItems = items.filter((item) => {
@@ -102,7 +111,6 @@ export function Explore() {
 
   return (
     <div className="container-fluid px-4 py-4">
-      {/* Cabeçalho e Busca Rápida */}
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
         <div>
           <h4 className="fw-bold mb-0 d-flex align-items-center gap-2">
@@ -110,7 +118,7 @@ export function Explore() {
             <span>Frente de Caixa (PDV)</span>
           </h4>
           <p className="text-muted small mb-0">
-            Selecione os produtos para montar o pedido e finalizar a venda
+            Selecione os produtos para montar o pedido e registrar a venda
           </p>
         </div>
 
@@ -138,13 +146,18 @@ export function Explore() {
       </div>
 
       {error && (
-        <div className="alert alert-danger shadow-sm" role="alert">
+        <div className="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
           <i className="bi bi-exclamation-triangle-fill me-2"></i>
           {error}
+          <button
+            type="button"
+            className="btn-close"
+            onClick={() => setError(null)}
+            aria-label="Close"
+          ></button>
         </div>
       )}
 
-      {/* Layout Principal do PDV: Catálogo à Esquerda (8 col) + Cupom à Direita (4 col) */}
       <div className="row g-4">
         <div className="col-12 col-lg-8">
           <CategorySelector
@@ -166,6 +179,7 @@ export function Explore() {
         <div className="col-12 col-lg-4">
           <CartPanel
             cart={cart}
+            submitting={submitting}
             onUpdateQuantity={handleUpdateQuantity}
             onRemoveItem={handleRemoveItem}
             onClearCart={handleClearCart}
@@ -175,10 +189,8 @@ export function Explore() {
         </div>
       </div>
 
-      {/* Modal de Comprovante ao Finalizar Venda */}
       <ReceiptModal
         sale={completedSale}
-        operatorName={authUser?.name}
         onClose={() => setCompletedSale(null)}
         formatCurrency={formatCurrency}
       />
