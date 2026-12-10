@@ -1,9 +1,17 @@
 import { useState } from 'react';
 import { ItemCard } from './ItemCard';
 
-export function ItemList({ items, categories, loading, isAdmin, onEdit, onDelete }) {
+export function ItemList({
+  items,
+  categories,
+  selectedCategory = '',
+  onCategoryChange,
+  loading,
+  isAdmin,
+  onEdit,
+  onDelete,
+}) {
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('');
 
   const filteredItems = items.filter((item) => {
     const matchesName = item.name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -21,13 +29,12 @@ export function ItemList({ items, categories, loading, isAdmin, onEdit, onDelete
           </h6>
         </div>
 
-        {/* Filtros */}
         <div className="d-flex flex-column flex-sm-row gap-2">
           <select
             className="form-select form-select-sm bg-secondary text-white border-0"
             style={{ maxWidth: '180px' }}
             value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
+            onChange={(e) => onCategoryChange?.(e.target.value)}
           >
             <option value="">Todas as categorias</option>
             {categories.map((cat) => (
