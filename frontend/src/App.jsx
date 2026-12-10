@@ -1,11 +1,14 @@
-import { MenuBar } from "./components/menuBar/MenuBar"
+import { BrowserRouter } from "react-router-dom";
+import { AppRoutes } from "./routes/AppRoutes";
+import { MenuBar } from "./components/menuBar/MenuBar";
 
-function  App() {
+export default function App() {
   return (
-    <div className="App">
+    <BrowserRouter>
       <MenuBar />
-    </div>
-  )
+      <main>
+        <AppRoutes />
+      </main>
+    </BrowserRouter>
+  );
 }
-
-export default App
