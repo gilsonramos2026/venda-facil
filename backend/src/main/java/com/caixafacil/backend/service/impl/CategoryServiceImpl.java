@@ -3,6 +3,7 @@ package com.caixafacil.backend.service.impl;
 import com.caixafacil.backend.dto.CategoryRequest;
 import com.caixafacil.backend.dto.CategoryResponse;
 import com.caixafacil.backend.entity.Category;
+import com.caixafacil.backend.exception.ResourceNotFoundException;
 import com.caixafacil.backend.mapper.CategoryMapper;
 import com.caixafacil.backend.repository.CategoryRepository;
 import com.caixafacil.backend.service.CategoryService;
@@ -42,8 +43,8 @@ public class CategoryServiceImpl implements CategoryService {
     @Transactional
     public void delete(String categoryId) {
         Category category = categoryRepository.findByCategoryId(categoryId)
-                .orElse(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Categoria não encontrada com o ID: " + categoryId
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Categoria não encontrada com o ID: " + categoryId
                 ));
         categoryRepository.delete(category);
     }
