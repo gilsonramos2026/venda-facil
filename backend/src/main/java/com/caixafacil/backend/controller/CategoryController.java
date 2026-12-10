@@ -14,9 +14,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("v1/categories")
+@RequestMapping("/v1/categories")
 @RequiredArgsConstructor
-@Tag(name = "categorias", description = "Endpoints para gerenciamento de categorias de produtos")
+@Tag(name = "Categorias", description = "Endpoints para gerenciamento de categorias de produtos")
 public class CategoryController {
 
     private final CategoryService categoryService;
@@ -30,14 +30,9 @@ public class CategoryController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "categoria criada com sucesso",
-                    content = @Content(mediaType = "application/Jason",
-                    schema = @Schema(implementation = CategoryResponse.class))
-            ),
-            @ApiResponse(
-                 responseCode = "400",
-                 description = "Dados inválidos na requisição",
-                 content = @Content
+                    description = "Categoria criada com sucesso",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = CategoryResponse.class))
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -50,7 +45,7 @@ public class CategoryController {
                     content = @Content
             )
     })
-    public CategoryResponse createCategory(@RequestBody CategoryRequest request){
+    public CategoryResponse createCategory(@RequestBody CategoryRequest request) {
         return categoryService.create(request);
     }
 }

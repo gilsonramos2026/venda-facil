@@ -12,12 +12,13 @@ public interface CategoryMapper {
     // Converte DTO de entrada para Entidade (ignorando campos gerados automaticamente)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "categoryId", ignore = true) // O @PrePersist na Entity já gera o UUID
-    @Mapping(target = "imageUrl", ignore = true)
+    @Mapping(target = "imgUrl", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     Category toEntity(CategoryRequest request);
 
     // Converte Entidade para Record de resposta automaticamente
+    @Mapping(source = "imgUrl", target = "imageUrl")
     CategoryResponse toResponse(Category category);
 }
 
