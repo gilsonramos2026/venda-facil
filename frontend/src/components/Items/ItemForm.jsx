@@ -1,10 +1,20 @@
 import { useState } from 'react';
 
-export function ItemForm({ categories, editingItem, onCancelEdit, onSubmitItem, submitting, onValidationError }) {
+export function ItemForm({
+  categories,
+  defaultCategoryId = '',
+  editingItem,
+  onCancelEdit,
+  onSubmitItem,
+  submitting,
+  onValidationError,
+}) {
   const [name, setName] = useState(editingItem?.name || '');
   const [price, setPrice] = useState(editingItem?.price ?? '');
   const [description, setDescription] = useState(editingItem?.description || '');
-  const [categoryId, setCategoryId] = useState(editingItem?.categoryId || '');
+  const [categoryId, setCategoryId] = useState(
+    editingItem?.categoryId || defaultCategoryId || ''
+  );
   const [imageUrl, setImageUrl] = useState(editingItem?.imageUrl || '');
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(editingItem?.imageUrl || null);
@@ -58,7 +68,7 @@ export function ItemForm({ categories, editingItem, onCancelEdit, onSubmitItem, 
       setName('');
       setPrice('');
       setDescription('');
-      setCategoryId('');
+      setCategoryId(defaultCategoryId || '');
       setImageUrl('');
       setFile(null);
       setPreview(null);
@@ -70,13 +80,21 @@ export function ItemForm({ categories, editingItem, onCancelEdit, onSubmitItem, 
     <div className="card border-0 shadow-sm rounded-3 overflow-hidden">
       <div className="card-header bg-dark text-white py-3 px-4 d-flex justify-content-between align-items-center">
         <div className="d-flex align-items-center gap-2">
-          <i className={`bi ${editingItem ? 'bi-pencil-square text-warning' : 'bi-plus-circle text-success'} fs-5`}></i>
+          <i
+            className={`bi ${
+              editingItem ? 'bi-pencil-square text-warning' : 'bi-plus-circle text-success'
+            } fs-5`}
+          ></i>
           <h6 className="mb-0 fw-semibold">
             {editingItem ? 'Editar Produto' : 'Novo Produto'}
           </h6>
         </div>
         {editingItem && (
-          <button type="button" className="btn btn-outline-light btn-sm" onClick={onCancelEdit}>
+          <button
+            type="button"
+            className="btn btn-outline-light btn-sm"
+            onClick={onCancelEdit}
+          >
             Cancelar
           </button>
         )}
@@ -183,8 +201,8 @@ export function ItemForm({ categories, editingItem, onCancelEdit, onSubmitItem, 
               <img
                 src={preview}
                 alt="Preview"
-                className="rounded-3 bg-white border shadow-sm"
-                style={{ width: '72px', height: '72px', objectFit: 'cover' }}
+                className="rounded-3 bg-white border shadow-sm p-1"
+                style={{ width: '72px', height: '72px', objectFit: 'contain' }}
               />
             </div>
           )}
