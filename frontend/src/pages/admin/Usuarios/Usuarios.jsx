@@ -6,8 +6,8 @@ import {
   updateUser,
   deleteUser,
 } from '../../../service/UserService';
-import { UserForm } from '../../../components/UserForm';
-import { UserList } from '../../../components/UserList';
+import { UserForm } from '../../../components/Usuario/UserForm';
+import { UserList } from '../../../components/Usuario/UserList';
 
 export function Usuarios() {
   const [users, setUsers] = useState([]);
