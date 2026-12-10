@@ -1,19 +1,26 @@
 import { Link, NavLink } from "react-router-dom";
 
-export function MenuBar() {
+export function MenuBar({ user, onLogout }) {
+  const isAdmin = user?.role === "ROLE_ADMIN";
+
   const menuItems = [
     { to: "/", label: "Dashboard", icon: "bi-speedometer2", end: true },
     { to: "/explore", label: "Explore", icon: "bi-compass" },
     { to: "/itens", label: "Items", icon: "bi-box-seam" },
     { to: "/categorias", label: "Categorias", icon: "bi-tags" },
-    { to: "/usuarios", label: "Usuários", icon: "bi-people" },
+    ...(isAdmin
+      ? [{ to: "/usuarios", label: "Usuários", icon: "bi-people" }]
+      : []),
   ];
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
       <div className="container-fluid px-4">
         {/* Logo / Marca */}
-        <Link className="navbar-brand fw-bold d-flex align-items-center gap-2" to="/">
+        <Link
+          className="navbar-brand fw-bold d-flex align-items-center gap-2"
+          to="/"
+        >
           <i className="bi bi-cart-check-fill text-success fs-4"></i>
           <span>Venda Fácil</span>
         </Link>
@@ -52,11 +59,29 @@ export function MenuBar() {
             ))}
           </ul>
 
-          {/* Área direita (Operador) */}
-          <div className="d-flex align-items-center gap-2">
-            <span className="text-light small me-2">
-              <i className="bi bi-person-circle me-1"></i> Administrador
+          {/* Área direita (Operador logado + Botão Sair) */}
+          <div className="d-flex align-items-center gap-3 mt-2 mt-lg-0 pt-2 pt-lg-0 border-top border-secondary border-lg-0">
+            <span className="text-light small d-flex align-items-center gap-2">
+              <i className="bi bi-person-circle text-success fs-5"></i>
+              <span>
+                {user?.name || "Administrador"}{" "}
+                <span className="badge bg-secondary ms-1">
+                  {isAdmin ? "Admin" : "Caixa"}
+                </span>
+              </span>
             </span>
+
+            {onLogout && (
+              <button
+                type="button"
+                className="btn btn-outline-danger btn-sm d-flex align-items-center gap-1"
+                onClick={onLogout}
+                title="Sair do sistema"
+              >
+                <i className="bi bi-box-arrow-right"></i>
+                <span>Sair</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
