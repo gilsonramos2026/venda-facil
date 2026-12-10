@@ -1,6 +1,6 @@
 package com.caixafacil.backend.dto;
 
-import java.sql.Timestamp;
+import java.time.Instant;
 
 public record CategoryResponse(
         String categoryId,
@@ -8,7 +8,7 @@ public record CategoryResponse(
         String description,
         String bgColor,
         String imageUrl,
-        Timestamp createdAt,
-        Timestamp updatedAt
+        Instant createdAt,
+        Instant updatedAt
 ) {
 }
