@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getAuthUser } from '../../../service/AuthService';
 import { getAllCategories } from '../../../service/CategoryService';
 import {
@@ -11,6 +12,9 @@ import { ItemForm } from '../../../components/Items/ItemForm';
 import { ItemList } from '../../../components/Items/ItemList';
 
 export function Items() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategoryId = searchParams.get('categoryId') || '';
+
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -99,6 +103,14 @@ export function Items() {
     }
   };
 
+  const handleCategoryFilterChange = (categoryId) => {
+    if (categoryId) {
+      setSearchParams({ categoryId });
+    } else {
+      setSearchParams({});
+    }
+  };
+
   return (
     <div className="container-fluid px-4 py-4">
       <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
@@ -149,8 +161,9 @@ export function Items() {
         {isAdmin && (
           <div className="col-12 col-lg-4">
             <ItemForm
-              key={editingItem?.itemId || 'new'}
+              key={`${editingItem?.itemId || 'new'}-${initialCategoryId}`}
               categories={categories}
+              defaultCategoryId={initialCategoryId}
               editingItem={editingItem}
               onCancelEdit={() => setEditingItem(null)}
               onSubmitItem={handleSaveItem}
@@ -164,6 +177,8 @@ export function Items() {
           <ItemList
             items={items}
             categories={categories}
+            selectedCategory={initialCategoryId}
+            onCategoryChange={handleCategoryFilterChange}
             loading={loading}
             isAdmin={isAdmin}
             onEdit={setEditingItem}
