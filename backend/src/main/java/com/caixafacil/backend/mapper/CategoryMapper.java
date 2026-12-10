@@ -9,10 +9,10 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CategoryMapper {
 
-    // Converte DTO de entrada para Entidade (ignorando campos gerados automaticamente)
+    // Converte DTO de entrada para Entidade (mapeando imageUrl -> imgUrl)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "categoryId", ignore = true) // O @PrePersist na Entity já gera o UUID
-    @Mapping(target = "imgUrl", ignore = true)
+    @Mapping(target = "categoryId", ignore = true)
+    @Mapping(source = "imageUrl", target = "imgUrl")
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     Category toEntity(CategoryRequest request);
@@ -21,4 +21,3 @@ public interface CategoryMapper {
     @Mapping(source = "imgUrl", target = "imageUrl")
     CategoryResponse toResponse(Category category);
 }
-

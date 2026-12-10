@@ -12,6 +12,10 @@ public record CategoryRequest(
         String description,
 
         @Schema(description = "Cor de destaque em hexadecimal para exibição no PDV", example = "#FF5733")
-        String bgColor
+        String bgColor,
+
+        @Schema(description = "URL externa da imagem (opcional)", example = "https://flaticon.com")
+        String imageUrl
+
 ) {
 }
