@@ -1,28 +1,24 @@
+import { authFetch } from './AuthService';
+
 const API_URL = 'http://localhost:8080/v1/categories';
 
 export const createCategory = async (category, file = null) => {
   try {
     const formData = new FormData();
-    
-    // Envia os dados da categoria como string JSON na parte 'data'
     formData.append('data', JSON.stringify(category));
-    
-    // Se o usuário selecionou um arquivo local, anexa na parte 'file'
+
     if (file) {
       formData.append('file', file);
     }
 
-    // ATENÇÃO: Nunca defina 'Content-Type' manualmente ao usar FormData;
-    // o próprio navegador adiciona o 'multipart/form-data' com o boundary correto.
-    const response = await fetch(API_URL, {
+    const response = await authFetch(API_URL, {
       method: 'POST',
       body: formData,
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      // Captura a mensagem limpa enviada pelo seu GlobalExceptionHandler (ex: 409 Conflito)
       throw new Error(data.message || 'Erro ao cadastrar categoria');
     }
 
@@ -34,7 +30,7 @@ export const createCategory = async (category, file = null) => {
 };
 
 export const getAllCategories = async () => {
-  const response = await fetch(API_URL);
+  const response = await authFetch(API_URL);
   if (!response.ok) {
     throw new Error('Erro ao buscar categorias');
   }
@@ -42,7 +38,7 @@ export const getAllCategories = async () => {
 };
 
 export const deleteCategory = async (categoryId) => {
-  const response = await fetch(`${API_URL}/${categoryId}`, {
+  const response = await authFetch(`${API_URL}/${categoryId}`, {
     method: 'DELETE',
   });
 
