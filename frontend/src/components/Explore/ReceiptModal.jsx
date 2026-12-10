@@ -1,5 +1,7 @@
-export function ReceiptModal({ sale, operatorName, onClose, formatCurrency }) {
+export function ReceiptModal({ sale, onClose, formatCurrency }) {
   if (!sale) return null;
+
+  const saleDate = sale.createdAt ? new Date(sale.createdAt) : new Date();
 
   return (
     <div
@@ -12,7 +14,7 @@ export function ReceiptModal({ sale, operatorName, onClose, formatCurrency }) {
           <div className="modal-header bg-success text-white border-0">
             <h6 className="modal-title fw-bold d-flex align-items-center gap-2">
               <i className="bi bi-receipt-cutoff fs-5"></i>
-              <span>Venda Concluída com Sucesso!</span>
+              <span>Venda Registrada!</span>
             </h6>
             <button
               type="button"
@@ -24,28 +26,26 @@ export function ReceiptModal({ sale, operatorName, onClose, formatCurrency }) {
           <div className="modal-body p-4 font-monospace small bg-light">
             <div className="text-center border-bottom pb-3 mb-3">
               <strong className="fs-6 d-block">VENDA FÁCIL PDV</strong>
-              <span className="text-muted">Comprovante de Venda</span>
+              <span className="text-muted">Pedido #{sale.orderId?.slice(0, 8).toUpperCase()}</span>
               <div className="mt-1">
-                {sale.date.toLocaleDateString('pt-BR')} às{' '}
-                {sale.date.toLocaleTimeString('pt-BR')}
+                {saleDate.toLocaleDateString('pt-BR')} às{' '}
+                {saleDate.toLocaleTimeString('pt-BR')}
               </div>
-              <div>Operador: {operatorName || 'Admin'}</div>
+              <div>Operador: {sale.operatorName}</div>
               <div>Cliente: {sale.customerName}</div>
             </div>
 
-            {/* Itens */}
             <div className="border-bottom pb-2 mb-2">
-              {sale.items.map((item) => (
-                <div key={item.itemId} className="d-flex justify-content-between mb-1">
+              {sale.items?.map((item, idx) => (
+                <div key={`${item.itemId}-${idx}`} className="d-flex justify-content-between mb-1">
                   <span>
-                    {item.quantity}x {item.name}
+                    {item.quantity}x {item.itemName}
                   </span>
-                  <span>{formatCurrency(Number(item.price) * item.quantity)}</span>
+                  <span>{formatCurrency(item.totalPrice)}</span>
                 </div>
               ))}
             </div>
 
-            {/* Totais */}
             <div className="d-flex justify-content-between fw-bold fs-6 mt-2">
               <span>TOTAL:</span>
               <span>{formatCurrency(sale.subtotal)}</span>
@@ -57,7 +57,7 @@ export function ReceiptModal({ sale, operatorName, onClose, formatCurrency }) {
             {sale.paymentMethod === 'DINHEIRO' && (
               <div className="d-flex justify-content-between text-success fw-bold">
                 <span>Troco:</span>
-                <span>{formatCurrency(sale.change)}</span>
+                <span>{formatCurrency(sale.changeAmount)}</span>
               </div>
             )}
           </div>
