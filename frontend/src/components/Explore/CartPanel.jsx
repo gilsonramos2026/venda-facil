@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 export function CartPanel({
   cart,
+  submitting,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
@@ -20,28 +21,31 @@ export function CartPanel({
 
   const numericPaid = parseFloat(String(amountPaid).replace(',', '.')) || 0;
   const change = paymentMethod === 'DINHEIRO' ? Math.max(0, numericPaid - subtotal) : 0;
-  const isCashInsufficient = paymentMethod === 'DINHEIRO' && numericPaid > 0 && numericPaid < subtotal;
+  const isCashInsufficient =
+    paymentMethod === 'DINHEIRO' && numericPaid > 0 && numericPaid < subtotal;
 
-  const handleFinish = () => {
-    if (cart.length === 0) return;
+  const handleFinish = async () => {
+    if (cart.length === 0 || submitting) return;
 
-    onCheckout({
+    const payload = {
       customerName: customerName.trim() || 'Consumidor Final',
       paymentMethod,
-      subtotal,
-      amountPaid: paymentMethod === 'DINHEIRO' ? (numericPaid || subtotal) : subtotal,
-      change,
-      items: cart,
-      date: new Date(),
-    });
+      amountPaid: paymentMethod === 'DINHEIRO' ? numericPaid || subtotal : subtotal,
+      items: cart.map((item) => ({
+        itemId: item.itemId,
+        quantity: item.quantity,
+      })),
+    };
 
-    setCustomerName('');
-    setAmountPaid('');
+    const success = await onCheckout(payload);
+    if (success) {
+      setCustomerName('');
+      setAmountPaid('');
+    }
   };
 
   return (
     <div className="card border-0 shadow-sm rounded-3 overflow-hidden sticky-top" style={{ top: '76px' }}>
-      {/* Cabeçalho do Cupom */}
       <div className="card-header bg-dark text-white py-3 px-4 d-flex justify-content-between align-items-center">
         <div className="d-flex align-items-center gap-2">
           <i className="bi bi-cart3 text-success fs-5"></i>
@@ -55,6 +59,7 @@ export function CartPanel({
             type="button"
             className="btn btn-outline-danger btn-sm py-0 px-2"
             onClick={onClearCart}
+            disabled={submitting}
             title="Limpar carrinho"
           >
             <i className="bi bi-trash"></i>
@@ -62,7 +67,6 @@ export function CartPanel({
         )}
       </div>
 
-      {/* Lista de Itens no Carrinho */}
       <div className="card-body p-3 bg-white" style={{ maxHeight: '320px', overflowY: 'auto' }}>
         {cart.length === 0 ? (
           <div className="text-center py-5 text-muted">
@@ -91,6 +95,7 @@ export function CartPanel({
                       type="button"
                       className="btn btn-outline-secondary px-2"
                       onClick={() => onUpdateQuantity(item.itemId, item.quantity - 1)}
+                      disabled={submitting}
                     >
                       -
                     </button>
@@ -101,6 +106,7 @@ export function CartPanel({
                       type="button"
                       className="btn btn-outline-secondary px-2"
                       onClick={() => onUpdateQuantity(item.itemId, item.quantity + 1)}
+                      disabled={submitting}
                     >
                       +
                     </button>
@@ -114,6 +120,7 @@ export function CartPanel({
                     type="button"
                     className="btn btn-link text-danger p-0 ms-1"
                     onClick={() => onRemoveItem(item.itemId)}
+                    disabled={submitting}
                     title="Remover item"
                   >
                     <i className="bi bi-x-circle-fill"></i>
@@ -125,7 +132,6 @@ export function CartPanel({
         )}
       </div>
 
-      {/* Fechamento / Pagamento */}
       <div className="card-footer bg-light p-3 border-top">
         <div className="mb-2">
           <input
@@ -134,10 +140,10 @@ export function CartPanel({
             placeholder="Nome do cliente ou CPF na nota (opcional)"
             value={customerName}
             onChange={(e) => setCustomerName(e.target.value)}
+            disabled={submitting}
           />
         </div>
 
-        {/* Forma de Pagamento */}
         <div className="mb-3">
           <label className="form-label small fw-semibold text-muted mb-1">
             Forma de Pagamento
@@ -151,9 +157,12 @@ export function CartPanel({
               <button
                 key={method.id}
                 type="button"
+                disabled={submitting}
                 onClick={() => setPaymentMethod(method.id)}
                 className={`btn ${
-                  paymentMethod === method.id ? 'btn-dark fw-semibold' : 'btn-outline-secondary bg-white'
+                  paymentMethod === method.id
+                    ? 'btn-dark fw-semibold'
+                    : 'btn-outline-secondary bg-white'
                 }`}
               >
                 <i className={`bi ${method.icon} me-1`}></i>
@@ -163,7 +172,6 @@ export function CartPanel({
           </div>
         </div>
 
-        {/* Cálculo de Troco (se Dinheiro) */}
         {paymentMethod === 'DINHEIRO' && cart.length > 0 && (
           <div className="mb-3 p-2 bg-white rounded-3 border">
             <div className="d-flex align-items-center justify-content-between gap-2 mb-1">
@@ -177,6 +185,7 @@ export function CartPanel({
                   placeholder={subtotal.toFixed(2)}
                   value={amountPaid}
                   onChange={(e) => setAmountPaid(e.target.value)}
+                  disabled={submitting}
                 />
               </div>
             </div>
@@ -189,7 +198,6 @@ export function CartPanel({
           </div>
         )}
 
-        {/* Total Geral */}
         <div className="d-flex justify-content-between align-items-center mb-3 pt-2 border-top">
           <span className="fw-bold text-uppercase small text-muted">Total a Pagar</span>
           <span className="fw-bold fs-4 text-success">{formatCurrency(subtotal)}</span>
@@ -198,11 +206,20 @@ export function CartPanel({
         <button
           type="button"
           className="btn btn-success w-100 fw-bold py-2 d-flex align-items-center justify-content-center gap-2 shadow-sm"
-          disabled={cart.length === 0 || isCashInsufficient}
+          disabled={cart.length === 0 || isCashInsufficient || submitting}
           onClick={handleFinish}
         >
-          <i className="bi bi-check2-circle fs-5"></i>
-          <span>Finalizar Venda</span>
+          {submitting ? (
+            <>
+              <span className="spinner-border spinner-border-sm"></span>
+              <span>Registrando Venda...</span>
+            </>
+          ) : (
+            <>
+              <i className="bi bi-check2-circle fs-5"></i>
+              <span>Finalizar Venda</span>
+            </>
+          )}
         </button>
       </div>
     </div>
