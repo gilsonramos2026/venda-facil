@@ -9,7 +9,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CategoryMapper {
 
-    // Converte DTO de entrada para Entidade (mapeando imageUrl -> imgUrl)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "categoryId", ignore = true)
     @Mapping(source = "imageUrl", target = "imgUrl")
@@ -17,7 +16,7 @@ public interface CategoryMapper {
     @Mapping(target = "updatedAt", ignore = true)
     Category toEntity(CategoryRequest request);
 
-    // Converte Entidade para Record de resposta automaticamente
-    @Mapping(source = "imgUrl", target = "imageUrl")
-    CategoryResponse toResponse(Category category);
+    @Mapping(source = "category.imgUrl", target = "imageUrl")
+    @Mapping(source = "itemCount", target = "itemCount")
+    CategoryResponse toResponse(Category category, long itemCount);
 }
