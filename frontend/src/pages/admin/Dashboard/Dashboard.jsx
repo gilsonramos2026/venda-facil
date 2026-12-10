@@ -3,14 +3,17 @@ import { Link } from 'react-router-dom';
 import { getAuthUser } from '../../../service/AuthService';
 import { getAllCategories } from '../../../service/CategoryService';
 import { getAllItems } from '../../../service/ItemService';
+import { getAllOrders } from '../../../service/OrderService';
 import { getAllUsers } from '../../../service/UserService';
 import { KpiCards } from '../../../components/Dashboard/KpiCards';
-import { CategoryDistribution } from '../../../components/Dashboard/CategoryDistribution';
+import { CategoryDistribution } from '../../../components/Categoria/CategoryDistribution';
 import { RecentProductsTable } from '../../../components/Dashboard/RecentProductsTable';
+import { RecentOrdersTable } from '../../../components/Dashboard/RecentOrdersTable';
 
 export function Dashboard() {
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -22,14 +25,16 @@ export function Dashboard() {
     setLoading(true);
     setError(null);
     try {
-      const [itemsData, categoriesData, usersData] = await Promise.all([
+      const [itemsData, categoriesData, ordersData, usersData] = await Promise.all([
         getAllItems(),
         getAllCategories(),
+        getAllOrders(),
         isAdmin ? getAllUsers() : Promise.resolve([]),
       ]);
 
       setItems(itemsData);
       setCategories(categoriesData);
+      setOrders(ordersData);
       setUsers(usersData);
     } catch (err) {
       setError(err.message || 'Erro ao carregar indicadores do Dashboard.');
@@ -42,14 +47,16 @@ export function Dashboard() {
     let active = true;
     (async () => {
       try {
-        const [itemsData, categoriesData, usersData] = await Promise.all([
+        const [itemsData, categoriesData, ordersData, usersData] = await Promise.all([
           getAllItems(),
           getAllCategories(),
+          getAllOrders(),
           isAdmin ? getAllUsers() : Promise.resolve([]),
         ]);
         if (active) {
           setItems(itemsData);
           setCategories(categoriesData);
+          setOrders(ordersData);
           setUsers(usersData);
         }
       } catch (err) {
@@ -66,11 +73,7 @@ export function Dashboard() {
   const totalItems = items.length;
   const totalCategories = categories.length;
   const totalUsers = users.length;
-
-  const averagePrice =
-    totalItems > 0
-      ? items.reduce((acc, item) => acc + Number(item.price || 0), 0) / totalItems
-      : 0;
+  const totalRevenue = orders.reduce((acc, ord) => acc + Number(ord.subtotal || 0), 0);
 
   const formatCurrency = (value) =>
     Number(value || 0).toLocaleString('pt-BR', {
@@ -99,7 +102,8 @@ export function Dashboard() {
             <span>Dashboard Geral</span>
           </h4>
           <p className="text-muted small mb-0">
-            Olá, <strong>{authUser?.name || 'Operador'}</strong>! Acompanhe o resumo do catálogo e operação do Venda Fácil.
+            Olá, <strong>{authUser?.name || 'Operador'}</strong>! Faturamento total registrado:{' '}
+            <strong className="text-success">{formatCurrency(totalRevenue)}</strong> ({orders.length} vendas)
           </p>
         </div>
 
@@ -135,7 +139,7 @@ export function Dashboard() {
         loading={loading}
         totalItems={totalItems}
         totalCategories={totalCategories}
-        averagePrice={averagePrice}
+        averagePrice={totalRevenue}
         totalUsers={totalUsers}
         isAdmin={isAdmin}
         formatCurrency={formatCurrency}
@@ -154,6 +158,12 @@ export function Dashboard() {
           />
         </div>
       </div>
+
+      <RecentOrdersTable
+        orders={orders}
+        loading={loading}
+        formatCurrency={formatCurrency}
+      />
     </div>
   );
 }
