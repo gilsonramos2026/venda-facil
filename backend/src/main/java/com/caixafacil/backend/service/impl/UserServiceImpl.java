@@ -60,5 +60,36 @@ public class UserServiceImpl implements UserService {
 
         userRepository.delete(user);
     }
+
+    @Override
+    @Transactional
+    public UserResponse updateUser(String userId, UserRequest request) {
+        User user = userRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Usuário não encontrado com o ID: " + userId
+                ));
+
+        // Verifica se o novo e-mail já está em uso por outro usuário
+        if (!user.getEmail().equalsIgnoreCase(request.email()) && userRepository.existsByEmail(request.email())) {
+            throw new DataIntegrityViolationException("Já existe outro usuário cadastrado com este e-mail.");
+        }
+
+        user.setName(request.name());
+        user.setEmail(request.email());
+
+        // Só atualiza a senha se uma nova for enviada
+        if (request.password() != null && !request.password().isBlank()) {
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
+
+        if (request.role() != null && !request.role().isBlank()) {
+            String rawRole = request.role().trim().toUpperCase();
+            user.setRole(rawRole.startsWith("ROLE_") ? rawRole : "ROLE_" + rawRole);
+        }
+
+        user = userRepository.save(user);
+        return userMapper.toResponse(user);
+    }
+
 }
 
