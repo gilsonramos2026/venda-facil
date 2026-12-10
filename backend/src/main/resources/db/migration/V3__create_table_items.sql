@@ -1,14 +1,14 @@
-CREATE TABLE tb_items (
+CREATE TABLE IF NOT EXISTS tb_order_items (
     id BIGSERIAL PRIMARY KEY,
-    item_id VARCHAR(36) NOT NULL UNIQUE,
-    name VARCHAR(150) NOT NULL,
-    price NUMERIC(10, 2) NOT NULL,
-    description VARCHAR(500),
-    img_url VARCHAR(500),
-    category_id BIGINT NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_items_category FOREIGN KEY (category_id) REFERENCES tb_category (id) ON DELETE RESTRICT
+    order_id BIGINT NOT NULL,
+    item_id BIGINT NOT NULL,
+    item_name VARCHAR(150) NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_price NUMERIC(10, 2) NOT NULL,
+    subtotal NUMERIC(10, 2) NOT NULL,
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES tb_orders (id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_items_item FOREIGN KEY (item_id) REFERENCES tb_items (id) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_items_category_id ON tb_items (category_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON tb_order_items (order_id);
+CREATE INDEX IF NOT EXISTS idx_order_items_item_id ON tb_order_items (item_id);
