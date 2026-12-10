@@ -3,9 +3,11 @@ package com.caixafacil.backend.service.impl;
 import com.caixafacil.backend.dto.CategoryRequest;
 import com.caixafacil.backend.dto.CategoryResponse;
 import com.caixafacil.backend.entity.Category;
+import com.caixafacil.backend.exception.BusinessException;
 import com.caixafacil.backend.exception.ResourceNotFoundException;
 import com.caixafacil.backend.mapper.CategoryMapper;
 import com.caixafacil.backend.repository.CategoryRepository;
+import com.caixafacil.backend.repository.ItemRepository;
 import com.caixafacil.backend.service.CategoryService;
 import com.caixafacil.backend.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.util.List;
 public class CategoryServiceImpl implements CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ItemRepository itemRepository;
     private final CategoryMapper categoryMapper;
     private final FileStorageService fileStorageService;
 
@@ -34,7 +37,7 @@ public class CategoryServiceImpl implements CategoryService {
         }
 
         newCategory = categoryRepository.save(newCategory);
-        return categoryMapper.toResponse(newCategory);
+        return categoryMapper.toResponse(newCategory, 0L);
     }
 
     @Override
@@ -42,7 +45,10 @@ public class CategoryServiceImpl implements CategoryService {
     public List<CategoryResponse> get() {
         return categoryRepository.findAll()
                 .stream()
-                .map(categoryMapper::toResponse)
+                .map(category -> categoryMapper.toResponse(
+                        category,
+                        itemRepository.countByCategoryId(category.getId())
+                ))
                 .toList();
     }
 
@@ -53,6 +59,13 @@ public class CategoryServiceImpl implements CategoryService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Categoria não encontrada com o ID: " + categoryId
                 ));
+
+        long linkedItems = itemRepository.countByCategoryId(category.getId());
+        if (linkedItems > 0) {
+            throw new BusinessException(
+                    "Não é possível excluir esta categoria pois existem " + linkedItems + " produto(s) vinculados a ela."
+            );
+        }
 
         fileStorageService.deleteFileByUrl(category.getImgUrl());
         categoryRepository.delete(category);
